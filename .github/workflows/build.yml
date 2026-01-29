@@ -1,0 +1,46 @@
+name: Build ACE_Limiter.exe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ACE_Limiter.ps1
+      - .github/workflows/build.yml
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PS2EXE
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy Bypass -Scope Process -Force
+          Install-Module ps2exe -Scope CurrentUser -Force -AllowClobber
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy Bypass -Scope Process -Force
+          $params = @{
+            inputFile    = "./ACE_Limiter.ps1"
+            outputFile   = "./ACE_Limiter.exe"
+            x64          = $true
+            noConsole    = $true
+            noConfigFile = $true
+            title        = "ACE Limiter v3.0"
+            product      = "ACE Limiter"
+            description  = "Anti-IO throttling helper for ACE processes"
+            version      = "3.0.0.0"
+            company      = "zdx"
+          }
+          if (Test-Path "./ace.ico") { $params.iconFile = "./ace.ico" }
+          Invoke-ps2exe @params
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACE_Limiter.exe
+          path: ACE_Limiter.exe
